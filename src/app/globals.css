@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #03162d;
+  --color-navy-2: #092746;
+  --color-navy-3: #0e3560;
+  --color-cyan: #20bdf0;
+  --color-cyan-ink: #04719a;
+  --color-muted: #a9b8c9;
+  --color-mist: #f1f7fc;
+  --color-line: rgb(169 184 201 / 0.16);
+  --color-danger: #ff9b9b;
+
+  --font-display: var(--font-alexandria), system-ui, sans-serif;
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-navy);
+    color-scheme: dark;
+    scrollbar-color: var(--color-navy-3) var(--color-navy);
+  }
+  body {
+    font-family: var(--font-sans);
+    color: #fff;
+    background: var(--color-navy);
+    line-height: 1.75;
+    overflow-x: clip;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  section[id] { scroll-margin-top: 4.75rem; }
+  /* Cards sit 28px lower until their entrance animation has run. */
+  [data-anchor] { scroll-margin-top: 7.5rem; }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+  ::selection { background: var(--color-cyan); color: var(--color-navy); }
+  button { cursor: pointer; }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+
+@utility focus-ink {
+  &:focus-visible { outline-color: var(--color-navy); }
+}
+
+/* Hero photo dissolves into the page: downwards on phones, towards the text on desktop. */
+.hero-mask {
+  clip-path: inset(0 3px 0 0);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 94%);
+  mask-repeat: no-repeat;
+}
+@media (min-width: 64rem) {
+  .hero-mask {
+    mask-image: linear-gradient(to right, #000 42%, transparent 92%),
+      linear-gradient(to bottom, #000 68%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Keeps the mesh clear of the headline and paragraph. */
+.mesh-mask {
+  mask-image: radial-gradient(ellipse 48% 40% at 50% 50%, transparent 65%, #000 115%);
+}
+@media (max-width: 63.99rem) {
+  .mesh-mask { mask-image: linear-gradient(to bottom, transparent 82%, #000); }
+}
+
+/* Words are revealed from behind a clip; the padding keeps Arabic marks and descenders whole. */
+.word {
+  display: inline-block;
+  overflow: clip;
+  padding-block: 0.28em;
+  margin-block: -0.28em;
+}
+.word-inner { display: inline-block; }
+
+.swoosh-draw { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hide hero text until GSAP takes over; the failsafe shows it if scripts never run. */
+  html.js [data-hero-text] {
+    visibility: hidden;
+    animation: hero-failsafe 0s linear 4s forwards;
+  }
+  .link-pulse {
+    stroke-dasharray: 5 120;
+    animation: link-pulse 5s linear infinite;
+  }
+}
+.link-pulse { stroke-dasharray: 5 120; }
+
+@keyframes hero-failsafe { to { visibility: visible; } }
+@keyframes link-pulse { from { stroke-dashoffset: 125; } to { stroke-dashoffset: 0; } }
